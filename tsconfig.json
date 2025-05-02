@@ -12,7 +12,8 @@
       "declaration": true,                   // Generate .d.ts files
       "sourceMap": true,                     // Generate source maps
       "resolveJsonModule": true,             // Allow importing JSON files
-      "allowSyntheticDefaultImports": true   // Allow default imports from modules with no default export
+      "allowSyntheticDefaultImports": true,   // Allow default imports from modules with no default export
+      "moduleDetection": "force"
     },
     "include": [
       "src/**/*",
