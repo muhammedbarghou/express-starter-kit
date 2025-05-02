@@ -1,0 +1,40 @@
+{
+  "name": "express-starter-kit",
+  "version": "1.0.0",
+  "description": "a cli starter kit that allows beginner developers to start n organised express.js project",
+  "keywords": [
+    "npm",
+    "express",
+    "starter",
+    "kit",
+    "cli",
+    "beginner",
+    "developer"
+  ],
+  "homepage": "https://github.com/muhammedbarghou/express-starter-kit#readme",
+  "bugs": {
+    "url": "https://github.com/muhammedbarghou/express-starter-kit/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/muhammedbarghou/express-starter-kit.git"
+  },
+  "license": "MPL-2.0",
+  "author": "Barghou Mohamed",
+  "type": "module",
+  "main": "dist/src/index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node dist/src/index.js",
+    "build": "tsc"
+  },
+  "bin": {
+    "express-starter": "dist/bin/cli.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.8.3"
+  },
+  "dependencies": {
+    "@types/node": "^22.15.3"
+  }
+}
