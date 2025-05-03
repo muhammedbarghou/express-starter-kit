@@ -7,6 +7,7 @@ import path from 'path'
 import { Command } from 'commander';
 import chalk from 'chalk';
 import { fileURLToPath } from 'url';
+import { createProject } from '../src/index.js';
 
 
 const __filename = fileURLToPath(import.meta.url);
@@ -42,13 +43,6 @@ const answers = await inquirer.prompt([
       }
       return true;
     }
-  },
-  {
-    type: 'list',
-    name: 'language',
-    message: 'Which language do you want to use?',
-    choices: ['JavaScript', 'TypeScript'],
-    default: 'TypeScript',
   },
   {
     type: 'list',
@@ -102,6 +96,7 @@ try {
   console.log(chalk.white('  2. npm install'));
   console.log(chalk.white('  3. npm run dev'));
   console.log(chalk.blue('\nHappy coding! 🎉'));
+  await createProject(answers);
 } catch (error) {
   console.error(chalk.red('❌ Error creating project:'), error);
   process.exit(1);
