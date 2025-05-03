@@ -20,7 +20,7 @@ const packageJson = JSON.parse(
 );
 
 program
-  .name('express-starter')
+  .name('express-beginner-kit')
   .description('CLI to bootstrap your Express.js projects')
   .version(packageJson.version);
 

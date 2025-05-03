@@ -1,15 +1,13 @@
 {
-  "name": "express-starter-kit",
+  "name": "express-beginner-kit",
   "version": "1.0.0",
-  "description": "a cli starter kit that allows beginner developers to start n organised express.js project",
+  "description": "Beginner-friendly Express.js project generator",
   "keywords": [
-    "npm",
     "express",
     "starter",
-    "kit",
     "cli",
-    "beginner",
-    "developer"
+    "scaffold",
+    "beginner"
   ],
   "homepage": "https://github.com/muhammedbarghou/express-starter-kit#readme",
   "bugs": {
@@ -22,7 +20,10 @@
   "license": "MPL-2.0",
   "author": "Barghou Mohamed",
   "type": "module",
-  "main": "src/index.js",
+  "main": "bin/cli.js",
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node src/index.js",
@@ -31,7 +32,7 @@
     "cli:start": "node bin/cli.js"
   },
   "bin": {
-    "express-starter": "bin/cli.js"
+    "express-beginner-kit": "./bin/cli.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.25.1",
@@ -45,5 +46,9 @@
     "inquirer": "^12.6.0",
     "nodemon": "^3.1.10",
     "yargs": "^17.7.2"
-  }
+  },
+  "files": [
+    "bin",
+    "src"
+  ]
 }
