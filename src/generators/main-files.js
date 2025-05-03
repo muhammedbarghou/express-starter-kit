@@ -26,9 +26,11 @@ export async function generateMainFiles(projectDir, answers) {
 
   // Controllers
   fs.mkdirSync(path.join(projectDir, 'src', 'controllers'), { recursive: true });
+  const controllerContent = getControllerContent(answers);
+  console.log('controllerContent:', controllerContent);
   fs.writeFileSync(
     path.join(projectDir, 'src', 'controllers', 'index.js'),
-    getControllerContent(answers)
+    controllerContent
   );
 
   // Auth scaffolding
@@ -335,7 +337,6 @@ export default router;
 `;
 }
 
-
 function getAuthFileContent(options) {
   // Simple JWT middleware example for beginners
   if (options.authType === 'JWT') {
@@ -355,38 +356,24 @@ export const authenticateJWT = (req, res, next) => {
 };
 `;
   }
-  if (options.authType === 'passport') {
+  if (options.authType === 'Passport') {
     return `import passport from 'passport';
-import LocalStrategy from 'passport-local';
-import jwt from 'jsonwebtoken';
+import { Strategy as JwtStrategy, ExtractJwt } from 'passport-jwt';
 
-passport.use(new LocalStrategy(async (username, password, done) => {
-  try {
-    const user = await User.findOne({ where: { username } });
-    if (!user) return done(null, false);
-    if (user.password !== password) return done(null, false);
-    return done(null, user);
-  } catch (err) {
-    return done(err);
-  }
+const opts = {
+  jwtFromRequest: ExtractJwt.fromAuthHeaderAsBearerToken(),
+  secretOrKey: process.env.JWT_SECRET,
+};
+
+passport.use(new JwtStrategy(opts, (jwt_payload, done) => {
+  // TODO: Find user in DB if needed
+  return done(null, jwt_payload);
 }));
-
-passport.serializeUser((user, done) => {
-  done(null, user.id);
-});
-
-passport.deserializeUser(async (id, done) => {
-  try {
-    const user = await User.findById(id);
-    done(null, user);
-  } catch (err) {
-    done(err);
-  }
-});
 
 export default passport;
 `;
   }
+  return '// No authentication selected';
 }
 
 function getSampleTestFileContent(options) {

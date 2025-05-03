@@ -12,7 +12,6 @@ import { execSync } from 'child_process';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-
 export const createProject = async (answers) => {
     const projectDir = path.join(__dirname, '..', answers.projectName);
     if (fs.existsSync(projectDir)) {
@@ -22,9 +21,30 @@ export const createProject = async (answers) => {
 
     try {
         fs.mkdirSync(projectDir, { recursive: true });
-        await generateProjectStructure(projectDir);
-        await generatePackageJson(projectDir, answers);
-        await generateMainFiles(projectDir, answers);
+        try {
+            console.log('Generating folder structure...');
+            await generateProjectStructure(projectDir);
+            console.log(chalk.green('Folder structure created.'));
+        } catch (err) {
+            console.error(chalk.red('Error generating folder structure:'), err);
+            return;
+        }
+        try {
+            console.log('Generating package.json...');
+            await generatePackageJson(projectDir, answers);
+            console.log(chalk.green('package.json created.'));
+        } catch (err) {
+            console.error(chalk.red('Error generating package.json:'), err);
+            return;
+        }
+        try {
+            console.log('Generating main files...');
+            await generateMainFiles(projectDir, answers);
+            console.log(chalk.green('Main files created.'));
+        } catch (err) {
+            console.error(chalk.red('Error generating main files:'), err);
+            return;
+        }
 
         if (answers.gitInit) {
             try {
@@ -41,5 +61,4 @@ export const createProject = async (answers) => {
     } catch (error) {
         console.error(chalk.red('Error creating project:'), error);
     }
-
 }
