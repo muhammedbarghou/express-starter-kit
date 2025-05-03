@@ -6,7 +6,7 @@ export async function generatePackageJson(projectDir, options) {
   
   // Base dependencies
   const dependencies = {
-    "express": "^4.18.2",
+    "express": "^5.1.0",
     "dotenv": "^16.3.1",
     "cors": "^2.8.5",
     "helmet": "^7.1.0",
@@ -17,7 +17,7 @@ export async function generatePackageJson(projectDir, options) {
   
   // Base dev dependencies
   const devDependencies = {
-    "eslint": "^8.56.0",
+    "eslint": "^9.26.0",
     "nodemon": "^3.0.2",
     "prettier": "^3.1.1"
   };
