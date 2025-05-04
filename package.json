@@ -1,6 +1,6 @@
 {
-  "name": "express-beginner-kit",
-  "version": "1.0.0",
+  "name": "express-beginner-starter",
+  "version": "1.1.0",
   "description": "Beginner-friendly Express.js project generator",
   "keywords": [
     "express",
@@ -32,7 +32,7 @@
     "cli:start": "node bin/cli.js"
   },
   "bin": {
-    "express-beginner-kit": "./bin/cli.js"
+    "express-beginner-starter": "./bin/cli.js"
   },
   "devDependencies": {
     "@eslint/js": "^9.25.1",
