@@ -1,19 +1,17 @@
 import fs from 'fs';
 import path from 'path';
 import chalk from 'chalk';
-import { fileURLToPath } from 'url';
 import { generateProjectStructure } from './generators/structure.js';
 import { generatePackageJson } from './generators/package.js';
 import { generateMainFiles } from './generators/main-files.js';
 import { execSync } from 'child_process';
+import process from 'process';
 // import { generateDatabaseConfig } from './generators/database.js';
 // import { generateAuthFiles } from './generators/auth.js';
 
-const __filename = fileURLToPath(import.meta.url);
-const __dirname = path.dirname(__filename);
 
 export const createProject = async (answers) => {
-    const projectDir = path.join(__dirname, '..', answers.projectName);
+    const projectDir = path.resolve(process.cwd(), answers.projectName);
     if (fs.existsSync(projectDir)) {
         throw new Error(`Directory ${answers.projectName} already exists. Please choose a different name.`);
     }
