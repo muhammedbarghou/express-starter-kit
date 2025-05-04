@@ -15,30 +15,30 @@ export const createProject = async (answers) => {
     if (fs.existsSync(projectDir)) {
         throw new Error(`Directory ${answers.projectName} already exists. Please choose a different name.`);
     }
-    console.log(chalk.blue('Creating project structure...'));
+    // console.log(chalk.blue('Creating project structure...'));
 
     try {
         fs.mkdirSync(projectDir, { recursive: true });
         try {
-            console.log('Generating folder structure...');
+            // console.log('Generating folder structure...');
             await generateProjectStructure(projectDir);
-            console.log(chalk.green('Folder structure created.'));
+            // console.log(chalk.green('Folder structure created.'));
         } catch (err) {
             console.error(chalk.red('Error generating folder structure:'), err);
             return;
         }
         try {
-            console.log('Generating package.json...');
+            // console.log('Generating package.json...');
             await generatePackageJson(projectDir, answers);
-            console.log(chalk.green('package.json created.'));
+            // console.log(chalk.green('package.json created.'));
         } catch (err) {
             console.error(chalk.red('Error generating package.json:'), err);
             return;
         }
         try {
-            console.log('Generating main files...');
+            // console.log('Generating main files...');
             await generateMainFiles(projectDir, answers);
-            console.log(chalk.green('Main files created.'));
+            // console.log(chalk.green('Main files created.'));
         } catch (err) {
             console.error(chalk.red('Error generating main files:'), err);
             return;
@@ -49,13 +49,13 @@ export const createProject = async (answers) => {
                 execSync('git init', { cwd: projectDir, stdio: 'ignore' });
                 execSync('git add .', { cwd: projectDir, stdio: 'ignore' });
                 execSync('git commit -m "Initial commit"', { cwd: projectDir, stdio: 'ignore' });
-                console.log(chalk.green('Initialized a new git repository!'));
+                // console.log(chalk.green('Initialized a new git repository!'));
             } catch  {
-                console.log(chalk.yellow('Warning: Git repository could not be initialized.'));
+                // console.log(chalk.yellow('Warning: Git repository could not be initialized.'));
             }
         }
 
-        console.log(chalk.green('Project structure created successfully!'));
+        // console.log(chalk.green('Project structure created successfully!'));
     } catch (error) {
         console.error(chalk.red('Error creating project:'), error);
     }
