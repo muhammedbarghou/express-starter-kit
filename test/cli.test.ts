@@ -1,0 +1,83 @@
+import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { afterEach, beforeEach, expect, it } from 'vitest';
+import { run } from '../src/cli.js';
+import type { CreateDeps } from '../src/create-project.js';
+import { never } from './helpers/asker.js';
+
+const collect = () => {
+  let text = '';
+  return Object.assign((chunk: string) => void (text += chunk), { text: () => text });
+};
+
+const ignore = (): void => {};
+const depsIn = (cwd: string): CreateDeps => ({
+  cwd,
+  generateSecret: () => '0'.repeat(64),
+  install: async () => {},
+  git: () => ({ status: 'committed' }),
+  log: { info: ignore, success: ignore, warn: ignore, error: ignore },
+});
+
+let cwd: string;
+beforeEach(() => {
+  cwd = mkdtempSync(join(tmpdir(), 'ebs-cli-'));
+});
+afterEach(() => rmSync(cwd, { recursive: true, force: true }));
+
+it('prints help with no args', async () => {
+  const out = collect();
+  expect(await run(['node', 'bin'], { out })).toBe(0);
+  expect(out.text()).toContain('create --help');
+});
+
+it('lists every flag in the create help', async () => {
+  const out = collect();
+  expect(await run(['node', 'bin', 'create', '--help'], { out })).toBe(0);
+  for (const flag of ['--db', '--no-auth', '--no-tests', '--no-git', '--no-install', '--yes']) {
+    expect(out.text()).toContain(flag);
+  }
+});
+
+it('prints the version', async () => {
+  const out = collect();
+  expect(await run(['node', 'bin', '--version'], { out })).toBe(0);
+  expect(out.text()).toContain('2.0.0');
+});
+
+it('creates a project and exits 0', async () => {
+  const out = collect();
+  const argv = ['node', 'bin', 'create', 'api', '--yes', '--no-tests'];
+  expect(await run(argv, { out, asker: never, deps: depsIn(cwd) })).toBe(0);
+  expect(readdirSync(join(cwd, 'api'))).not.toContain('tests');
+});
+
+it('Ctrl+C exits 130 and writes nothing', async () => {
+  const cancel = Object.assign(new Error('x'), { name: 'ExitPromptError' });
+  const out = collect();
+  const asker = { ...never, name: () => Promise.reject(cancel) };
+  expect(await run(['node', 'bin', 'create'], { out, asker, deps: depsIn(cwd) })).toBe(130);
+  expect(out.text()).toContain('Cancelled.');
+  expect(readdirSync(cwd)).toEqual([]);
+});
+
+it('UserError exits 1 with its message', async () => {
+  const out = collect();
+  expect(await run(['node', 'bin', 'create', 'api', '--db', 'oracle'], { out })).toBe(1);
+  expect(out.text()).toContain('none, mongodb, postgres, mysql');
+});
+
+it('exits 1 when a file already has the project name', async () => {
+  writeFileSync(join(cwd, 'api'), 'mine');
+  const out = collect();
+  const argv = ['node', 'bin', 'create', 'api', '--yes'];
+  expect(await run(argv, { out, asker: never, deps: depsIn(cwd) })).toBe(1);
+  expect(out.text()).toContain('"api" already exists');
+});
+
+it('exits 1 for an unknown flag', async () => {
+  const out = collect();
+  expect(await run(['node', 'bin', 'create', 'api', '--nope'], { out })).toBe(1);
+  expect(out.text()).toContain('--nope');
+});
