@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest';
 import { renderProject } from '../src/render.js';
-import { deps, fileContent, minimal, paths } from './helpers/project.js';
+import { deps, fileContent, minimal, paths, S } from './helpers/project.js';
 
 const withAuth = { ...minimal, database: 'postgres', auth: true } as const;
 
@@ -30,4 +30,13 @@ it('auth deps', () => {
 
 it('no auth files without auth', () => {
   expect(paths({ ...withAuth, auth: false }).some((path) => path.includes('auth'))).toBe(false);
+});
+
+it('README explains how to recreate .env after cloning', () => {
+  const readme = (auth: boolean): string =>
+    fileContent(renderProject({ ...withAuth, auth }, S), 'README.md');
+  expect(readme(true)).toContain('cp .env.example .env');
+  expect(readme(true)).toContain("randomBytes(32).toString('hex')");
+  expect(readme(false)).toContain('cp .env.example .env');
+  expect(readme(false)).not.toContain('JWT_SECRET');
 });

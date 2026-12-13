@@ -60,6 +60,15 @@ it('deps per database', () => {
   expect(deps('mysql')).not.toContain('pg');
 });
 
+it('SQL projects override the vulnerable uuid that sequelize 6 asks for', () => {
+  const overrides = (database: Database): unknown =>
+    JSON.parse(read(database, 'package.json')).overrides;
+  expect(overrides('postgres')).toEqual({ uuid: '^11.1.1' });
+  expect(overrides('mysql')).toEqual({ uuid: '^11.1.1' });
+  expect(overrides('mongodb')).toBeUndefined();
+  expect(overrides('none')).toBeUndefined();
+});
+
 it('server connects only with a database', () => {
   expect(server('none')).not.toContain('connectDatabase');
   expect(server('postgres')).toContain('await connectDatabase()');

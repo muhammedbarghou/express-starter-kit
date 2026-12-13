@@ -1,6 +1,6 @@
 import type { ProjectOptions } from '../options.js';
 import type { GeneratedFile } from '../render.js';
-import { VERSIONS } from './versions.js';
+import { SEQUELIZE_OVERRIDES, VERSIONS } from './versions.js';
 
 type PackageName = keyof typeof VERSIONS;
 
@@ -36,6 +36,7 @@ export const renderPackageJson = ({
     },
     dependencies: withVersions(dependencies),
     devDependencies: withVersions(devDependencies),
+    ...(dependencies.includes('sequelize') && { overrides: SEQUELIZE_OVERRIDES }),
   };
   return { path: 'package.json', content: `${JSON.stringify(content, null, 2)}\n` };
 };

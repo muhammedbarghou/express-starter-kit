@@ -106,7 +106,15 @@ export const renderReadme = (options: ProjectOptions): GeneratedFile => {
     ...databaseSection(options),
     '## Run it',
     code('npm install', 'npm run dev'),
-    'Then open http://localhost:3000/api/health. Settings such as the port live in `.env`. Git ignores that file, so list new variables in `.env.example` too.',
+    'Then open http://localhost:3000/api/health. Settings such as the port live in `.env`. When you add a variable, list it in `.env.example` too.',
+    'Git ignores `.env`, so a fresh clone of this project does not have one. Create it from the example:',
+    code('cp .env.example .env'),
+    ...(options.auth
+      ? [
+          'Then set `JWT_SECRET` in it to a long random value. Anyone who knows the secret can log in as any user. This command prints one:',
+          code(`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`),
+        ]
+      : []),
     '## Routes',
     routesTable(options),
     ...(options.auth

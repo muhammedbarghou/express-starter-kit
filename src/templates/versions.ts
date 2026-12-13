@@ -18,3 +18,7 @@ export const VERSIONS = {
   supertest: '^7.3.2',
   vitest: '^5.1.2',
 } as const;
+
+// sequelize 6 asks for a uuid with a known vulnerability (GHSA-w5hq-g745-h8pq), and the fix npm
+// suggests downgrades sequelize to a version the generated code can't use.
+export const SEQUELIZE_OVERRIDES = { uuid: '^11.1.1' } as const;
