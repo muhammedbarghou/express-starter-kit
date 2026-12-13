@@ -2,6 +2,13 @@ export const DATABASES = ['none', 'mongodb', 'postgres', 'mysql'] as const;
 
 export type Database = (typeof DATABASES)[number];
 
+export const DATABASE_NAMES: Record<Database, string> = {
+  none: 'None',
+  mongodb: 'MongoDB',
+  postgres: 'PostgreSQL',
+  mysql: 'MySQL',
+};
+
 export type ProjectOptions = {
   name: string;
   database: Database;

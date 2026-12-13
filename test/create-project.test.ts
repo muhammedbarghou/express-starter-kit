@@ -11,13 +11,13 @@ import { minimal } from './helpers/project.js';
 const opts = { ...minimal, git: true, install: true };
 let cwd: string;
 let calls: string[];
-let messages: Record<'info' | 'success' | 'warn' | 'error', string[]>;
+let shown: string[];
 let deps: CreateDeps;
 
 beforeEach(() => {
   cwd = mkdtempSync(join(tmpdir(), 'ebs-create-'));
   calls = [];
-  messages = { info: [], success: [], warn: [], error: [] };
+  shown = [];
   deps = {
     cwd,
     generateSecret: () => '0'.repeat(64),
@@ -28,11 +28,14 @@ beforeEach(() => {
       calls.push('git');
       return { status: 'committed' };
     },
-    log: {
-      info: (message) => messages.info.push(message),
-      success: (message) => messages.success.push(message),
-      warn: (message) => messages.warn.push(message),
-      error: (message) => messages.error.push(message),
+    ui: {
+      box: (lines, title) => shown.push(`[${title}] ${lines.join(' | ')}`),
+      start: (text) => {
+        shown.push(`start ${text}`);
+        return () => shown.push('stop');
+      },
+      report: (tone, text) => shown.push(`${tone}: ${text}`),
+      raw: (text) => shown.push(`raw ${text}`),
     },
   };
 });
@@ -43,6 +46,16 @@ it('writes, installs, then commits', async () => {
   expect(result).toEqual({ exitCode: 0, projectDir: join(cwd, 'demo-app') });
   expect(existsSync(join(cwd, 'demo-app/package.json'))).toBe(true);
   expect(calls).toEqual(['install', 'git']);
+  expect(shown).toEqual([
+    'success: Created 15 files',
+    'start Installing dependencies…',
+    'stop',
+    expect.stringMatching(/^success: Installed dependencies \(\d+s\)$/),
+    'start Creating the first commit…',
+    'stop',
+    'success: Created the first commit',
+    '[Next steps] cd demo-app | npm run dev',
+  ]);
 });
 
 it('throws UserError for an existing target and runs nothing', async () => {
@@ -52,15 +65,15 @@ it('throws UserError for an existing target and runs nothing', async () => {
 });
 
 it('install failure keeps files, still runs git, exits 1', async () => {
-  const install = vi.fn().mockRejectedValue(new InstallError('x'));
+  const install = vi.fn().mockRejectedValue(new InstallError('x', 'npm error E404\n'));
   const result = await createProject(opts, { ...deps, install });
   expect(result.exitCode).toBe(1);
   expect(existsSync(join(cwd, 'demo-app/src/app.js'))).toBe(true);
   expect(calls).toContain('git');
-  expect(messages.error.join()).toContain(
-    'Project created, but npm install failed. Run it yourself: cd demo-app && npm install'
+  expect(shown.slice(2, 5)).toEqual(['stop', 'error: npm install failed', 'raw npm error E404\n']);
+  expect(shown.at(-1)).toBe(
+    'error: Project created, but npm install failed. Run it yourself: cd demo-app && npm install'
   );
-  expect(messages.success).toEqual([]);
 });
 
 it.each<GitResult>([
@@ -69,7 +82,7 @@ it.each<GitResult>([
 ])('git $status is a warning, not a failure', async (gitResult) => {
   const result = await createProject(opts, { ...deps, git: () => gitResult });
   expect(result.exitCode).toBe(0);
-  expect(messages.warn.join()).toContain('git not found');
+  expect(shown).toContainEqual(expect.stringMatching(/^warning: .*git not found$/));
 });
 
 it('honours install:false and git:false', async () => {
@@ -77,13 +90,14 @@ it('honours install:false and git:false', async () => {
   expect(calls).toEqual([]);
 });
 
-it('mentions npm install in the next steps only when it was skipped', async () => {
-  await createProject(opts, deps);
-  expect(messages.info.join('\n')).toContain('npm run dev');
-  expect(messages.info.join('\n')).not.toContain('npm install\n');
-  messages.info.length = 0;
-  await createProject({ ...opts, name: 'other', install: false }, deps);
-  expect(messages.info.join('\n')).toContain('npm install\n');
+it('lists npm install in the next steps when it was skipped', async () => {
+  await createProject({ ...opts, install: false }, deps);
+  expect(shown.at(-1)).toBe('[Next steps] cd demo-app | npm install | npm run dev');
+});
+
+it('reminds to start the database', async () => {
+  await createProject({ ...opts, database: 'postgres' }, deps);
+  expect(shown.at(-1)).toContain('Start PostgreSQL first: see README.md');
 });
 
 it('passes the generated secret to .env', async () => {

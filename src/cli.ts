@@ -5,10 +5,10 @@ import { Command, CommanderError } from 'commander';
 import { type CreateDeps, createProject } from './create-project.js';
 import { initGitRepo } from './git.js';
 import { installDependencies } from './install.js';
-import { createConsoleLogger } from './logger.js';
 import { DATABASES } from './options.js';
 import { type Asker, inquirerAsker } from './prompts.js';
 import { type CliFlags, resolveOptions } from './resolve-options.js';
+import { accent, createUi, muted } from './ui.js';
 
 export type CliEnv = { asker: Asker; deps: CreateDeps; out: (text: string) => void };
 
@@ -22,7 +22,7 @@ const defaultDeps = (): CreateDeps => ({
   generateSecret: () => randomBytes(32).toString('hex'),
   install: installDependencies,
   git: (dir) => initGitRepo(dir),
-  log: createConsoleLogger(),
+  ui: createUi(),
 });
 
 const writeToStdout = (text: string): void => {
@@ -31,11 +31,12 @@ const writeToStdout = (text: string): void => {
 
 export const run = async (argv: string[], env: Partial<CliEnv> = {}): Promise<number> => {
   const { asker = inquirerAsker, deps = defaultDeps(), out = writeToStdout } = env;
+  const version = readVersion();
   let exitCode = 0;
 
   const program = new Command('express-beginner-starter')
     .description('Create an Express project that installs, starts, lints and tests cleanly.')
-    .version(readVersion())
+    .version(version)
     .exitOverride()
     .configureOutput({ writeOut: out, writeErr: out })
     .addHelpText('after', '\nRun "express-beginner-starter create --help" to see every flag.');
@@ -55,7 +56,12 @@ export const run = async (argv: string[], env: Partial<CliEnv> = {}): Promise<nu
     .option('--no-install', 'skip npm install')
     .option('-y, --yes', 'use the defaults instead of asking, needs a name')
     .action(async (name: string | undefined, flags: CliFlags) => {
+      deps.ui.box([
+        `${accent('✻')} express-beginner-starter  ${muted(`v${version}`)}`,
+        "  Let's create your Express project.",
+      ]);
       const options = await resolveOptions(name, flags, asker);
+      if (!flags.yes) out('\n');
       ({ exitCode } = await createProject(options, deps));
     });
 

@@ -1,4 +1,4 @@
-import { mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, expect, it } from 'vitest';
@@ -11,13 +11,14 @@ const collect = () => {
   return Object.assign((chunk: string) => void (text += chunk), { text: () => text });
 };
 
+const { version } = JSON.parse(readFileSync('package.json', 'utf8'));
 const ignore = (): void => {};
-const depsIn = (cwd: string): CreateDeps => ({
+const depsIn = (cwd: string, box: CreateDeps['ui']['box'] = ignore): CreateDeps => ({
   cwd,
   generateSecret: () => '0'.repeat(64),
   install: async () => {},
   git: () => ({ status: 'committed' }),
-  log: { info: ignore, success: ignore, warn: ignore, error: ignore },
+  ui: { box, start: () => ignore, report: ignore, raw: ignore },
 });
 
 let cwd: string;
@@ -43,7 +44,7 @@ it('lists every flag in the create help', async () => {
 it('prints the version', async () => {
   const out = collect();
   expect(await run(['node', 'bin', '--version'], { out })).toBe(0);
-  expect(out.text()).toContain('2.0.0');
+  expect(out.text()).toContain(version);
 });
 
 it('creates a project and exits 0', async () => {
@@ -60,6 +61,25 @@ it('Ctrl+C exits 130 and writes nothing', async () => {
   expect(await run(['node', 'bin', 'create'], { out, asker, deps: depsIn(cwd) })).toBe(130);
   expect(out.text()).toContain('Cancelled.');
   expect(readdirSync(cwd)).toEqual([]);
+});
+
+it('welcomes with the version before the first question', async () => {
+  const events: string[] = [];
+  const asker = {
+    ...never,
+    name: async () => {
+      events.push('name prompt');
+      return 'api';
+    },
+  };
+  const deps = depsIn(cwd, (lines) => events.push(lines.join(' ')));
+  const argv = ['node', 'bin', 'create', '--db', 'none', '--no-tests', '--no-git', '--no-install'];
+  const out = collect();
+  expect(await run(argv, { out, asker, deps })).toBe(0);
+  expect(events[0]).toContain(`v${version}`);
+  expect(events[1]).toBe('name prompt');
+  // A blank line separates the answers from the progress steps.
+  expect(out.text()).toBe('\n');
 });
 
 it('UserError exits 1 with its message', async () => {

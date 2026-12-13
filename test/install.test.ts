@@ -4,9 +4,11 @@ import { join } from 'node:path';
 import { expect, it } from 'vitest';
 import { installDependencies, InstallError } from '../src/install.js';
 
-it('rejects when npm install fails', async () => {
+it("rejects with npm's own output when npm install fails", async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ebs-install-'));
   writeFileSync(join(dir, 'package.json'), '{bad');
-  await expect(installDependencies(dir)).rejects.toThrow(InstallError);
+  const error = await installDependencies(dir).catch((reason: unknown) => reason);
+  expect(error).toBeInstanceOf(InstallError);
+  expect(error).toMatchObject({ output: expect.stringContaining('EJSONPARSE') });
   rmSync(dir, { recursive: true, force: true });
 }, 30_000);
