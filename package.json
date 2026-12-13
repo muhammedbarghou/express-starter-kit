@@ -1,6 +1,6 @@
 {
   "name": "express-beginner-starter",
-  "version": "1.1.1",
+  "version": "2.0.0",
   "description": "Beginner-friendly Express.js project generator",
   "keywords": [
     "express",
@@ -20,35 +20,38 @@
   "license": "MPL-2.0",
   "author": "Barghou Mohamed",
   "type": "module",
-  "main": "bin/cli.js",
   "publishConfig": {
     "access": "public"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
-    "start": "node src/index.js",
-    "dev": "nodemon src/index.js",
-    "cli:dev": "nodemon bin/cli.js",
-    "cli:start": "node bin/cli.js"
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint .",
+    "pretest": "npm run build",
+    "test": "vitest run"
   },
   "bin": {
-    "express-beginner-starter": "./bin/cli.js"
+    "express-beginner-starter": "./dist/bin.js"
   },
   "devDependencies": {
-    "@eslint/js": "^9.25.1",
-    "eslint": "^9.25.1",
-    "globals": "^16.0.0",
-    "prettier": "^3.5.3"
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^22.0.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "publint": "^0.3.25",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.75.0",
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "chalk": "^5.4.1",
-    "commander": "^13.1.0",
-    "inquirer": "^12.6.0",
-    "nodemon": "^3.1.10",
-    "yargs": "^17.7.2"
+    "@inquirer/prompts": "^9.0.0",
+    "commander": "^15.1.0"
   },
   "files": [
-    "bin",
-    "src"
-  ]
+    "dist"
+  ],
+  "engines": {
+    "node": "^22.22.2 || ^24.15.0 || >=26.0.0"
+  }
 }
