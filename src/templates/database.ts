@@ -8,6 +8,13 @@ export const connectDatabase = async () => {
 };
 `;
 
+const mysqlLocalLogin = `  dialectOptions: {
+    // MySQL 8 logins need TLS or the server's public key. Fetching the key is only safe locally:
+    // for a remote server, set \`ssl\` here instead.
+    allowPublicKeyRetrieval: ['127.0.0.1', 'localhost'].includes(DB_HOST),
+  },
+`;
+
 const sqlConfig = (dialect: 'postgres' | 'mysql'): string => `import { Sequelize } from 'sequelize';
 
 const { DB_NAME, DB_USER, DB_PASSWORD, DB_HOST, DB_PORT } = process.env;
@@ -17,7 +24,7 @@ export const sequelize = new Sequelize(DB_NAME, DB_USER, DB_PASSWORD, {
   port: DB_PORT,
   dialect: '${dialect}',
   logging: false,
-});
+${dialect === 'mysql' ? mysqlLocalLogin : ''}});
 
 export const connectDatabase = async () => {
   await sequelize.authenticate();

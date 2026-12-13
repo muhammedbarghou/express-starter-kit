@@ -64,3 +64,10 @@ it('server connects only with a database', () => {
   expect(server('none')).not.toContain('connectDatabase');
   expect(server('postgres')).toContain('await connectDatabase()');
 });
+
+it('mysql accepts the server key without TLS on local connections only', () => {
+  expect(cfg('mysql')).toContain(
+    "allowPublicKeyRetrieval: ['127.0.0.1', 'localhost'].includes(DB_HOST)"
+  );
+  expect(cfg('postgres')).not.toContain('allowPublicKeyRetrieval');
+});
