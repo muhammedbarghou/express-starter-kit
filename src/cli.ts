@@ -61,6 +61,7 @@ export const run = async (argv: string[], env: Partial<CliEnv> = {}): Promise<nu
         "  Let's create your Express project.",
       ]);
       const options = await resolveOptions(name, flags, asker);
+      if (!flags.yes) out('\n');
       ({ exitCode } = await createProject(options, deps));
     });
 

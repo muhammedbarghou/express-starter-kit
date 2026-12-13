@@ -74,9 +74,12 @@ it('welcomes with the version before the first question', async () => {
   };
   const deps = depsIn(cwd, (lines) => events.push(lines.join(' ')));
   const argv = ['node', 'bin', 'create', '--db', 'none', '--no-tests', '--no-git', '--no-install'];
-  expect(await run(argv, { out: collect(), asker, deps })).toBe(0);
+  const out = collect();
+  expect(await run(argv, { out, asker, deps })).toBe(0);
   expect(events[0]).toContain(`v${version}`);
   expect(events[1]).toBe('name prompt');
+  // A blank line separates the answers from the progress steps.
+  expect(out.text()).toBe('\n');
 });
 
 it('UserError exits 1 with its message', async () => {
