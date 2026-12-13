@@ -1,9 +1,9 @@
 import { join } from 'node:path';
 import type { GitResult } from './git.js';
 import { InstallError } from './install.js';
-import type { Logger } from './logger.js';
-import type { ProjectOptions } from './options.js';
+import { DATABASE_NAMES, type ProjectOptions } from './options.js';
 import { renderProject } from './render.js';
+import type { Ui } from './ui.js';
 import { writeProject } from './write-project.js';
 
 export type CreateDeps = {
@@ -11,51 +11,72 @@ export type CreateDeps = {
   generateSecret: () => string;
   install: (dir: string) => Promise<void>;
   git: (dir: string) => GitResult;
-  log: Logger;
+  ui: Ui;
 };
 
 export type CreateResult = { exitCode: 0 | 1; projectDir: string };
 
-const tryInstall = async (dir: string, install: CreateDeps['install']): Promise<boolean> => {
+const runInstall = async (
+  dir: string,
+  { install, ui }: Pick<CreateDeps, 'install' | 'ui'>
+): Promise<boolean> => {
+  const startedAt = Date.now();
+  const stop = ui.start('Installing dependencies…');
   try {
     await install(dir);
+    stop();
+    ui.report(
+      'success',
+      `Installed dependencies (${Math.round((Date.now() - startedAt) / 1000)}s)`
+    );
     return true;
   } catch (error) {
-    if (error instanceof InstallError) return false;
-    throw error;
+    stop();
+    if (!(error instanceof InstallError)) throw error;
+    ui.report('error', 'npm install failed');
+    ui.raw(error.output);
+    return false;
   }
 };
 
-const warnAboutGit = (result: GitResult, log: Logger): void => {
-  if (result.status === 'skipped') log.warn(`No git repository created: ${result.reason}`);
+const runGit = (dir: string, { git, ui }: Pick<CreateDeps, 'git' | 'ui'>): void => {
+  const stop = ui.start('Creating the first commit…');
+  const result = git(dir);
+  stop();
+  if (result.status === 'committed') ui.report('success', 'Created the first commit');
+  if (result.status === 'skipped') {
+    ui.report('warning', `No git repository created: ${result.reason}`);
+  }
   if (result.status === 'initialized-without-commit') {
-    log.warn(`Git repository created, but without a first commit: ${result.reason}`);
+    ui.report('warning', `Git repository created, but without a first commit: ${result.reason}`);
   }
 };
 
 export const createProject = async (
   options: ProjectOptions,
-  { cwd, generateSecret, install, git, log }: CreateDeps
+  { cwd, generateSecret, install, git, ui }: CreateDeps
 ): Promise<CreateResult> => {
   const projectDir = join(cwd, options.name);
-  writeProject(projectDir, renderProject(options, { jwtSecret: generateSecret() }));
+  const files = renderProject(options, { jwtSecret: generateSecret() });
+  writeProject(projectDir, files);
+  ui.report('success', `Created ${files.length} files`);
 
-  if (options.install) log.info('Installing dependencies...');
-  const installed = !options.install || (await tryInstall(projectDir, install));
-  if (options.git) warnAboutGit(git(projectDir), log);
+  const installed = !options.install || (await runInstall(projectDir, { install, ui }));
+  if (options.git) runGit(projectDir, { git, ui });
 
   if (!installed) {
-    log.error(
+    ui.report(
+      'error',
       `Project created, but npm install failed. Run it yourself: cd ${options.name} && npm install`
     );
     return { exitCode: 1, projectDir };
   }
 
   const steps = [`cd ${options.name}`, ...(options.install ? [] : ['npm install']), 'npm run dev'];
-  log.success(`Created ${options.name}.`);
-  log.info(`Next steps:\n${steps.map((step) => `  ${step}`).join('\n')}`);
-  if (options.database !== 'none') {
-    log.info('The server needs a running database. README.md shows how to start one.');
-  }
+  const reminder =
+    options.database === 'none'
+      ? []
+      : ['', `Start ${DATABASE_NAMES[options.database]} first: see README.md`];
+  ui.box([...steps, ...reminder], 'Next steps');
   return { exitCode: 0, projectDir };
 };

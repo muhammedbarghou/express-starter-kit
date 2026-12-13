@@ -1,5 +1,11 @@
 # Changelog
 
+## 2.1.0
+
+- `create` has a new look: a welcome box, colored prompts, live progress and a next-steps box.
+- npm's output is hidden while dependencies install, and printed in full if the install fails.
+- Installing no longer prints a Node deprecation warning on Windows.
+
 ## 2.0.0
 
 Version 2 is a rewrite in TypeScript. Every option combination now generates a project that installs, lints, tests and starts.

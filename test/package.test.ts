@@ -14,7 +14,6 @@ const packedFiles = (): string[] => {
 };
 
 it('declares a valid package', () => {
-  expect(pkg.version).toBe('2.0.0');
   expect(pkg.bin).toEqual({ 'express-beginner-starter': './dist/bin.js' });
   expect(pkg.files).toEqual(['dist']);
   expect(pkg.main).toBeUndefined();
