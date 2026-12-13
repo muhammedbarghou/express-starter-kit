@@ -7,8 +7,17 @@ type PackageName = keyof typeof VERSIONS;
 const withVersions = (names: PackageName[]): Record<string, string> =>
   Object.fromEntries(names.sort().map((name) => [name, VERSIONS[name]]));
 
-export const renderPackageJson = ({ name, tests }: ProjectOptions): GeneratedFile => {
+export const renderPackageJson = ({
+  name,
+  database,
+  auth,
+  tests,
+}: ProjectOptions): GeneratedFile => {
   const dependencies: PackageName[] = ['express', 'dotenv', 'helmet', 'cors', 'morgan'];
+  if (database === 'mongodb') dependencies.push('mongoose');
+  if (database === 'postgres') dependencies.push('sequelize', 'pg', 'pg-hstore');
+  if (database === 'mysql') dependencies.push('sequelize', 'mysql2');
+  if (auth) dependencies.push('jsonwebtoken', 'bcryptjs');
   const devDependencies: PackageName[] = ['eslint', '@eslint/js', 'globals', 'prettier'];
   if (tests) devDependencies.push('vitest', 'supertest');
 

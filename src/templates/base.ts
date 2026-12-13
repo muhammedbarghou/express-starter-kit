@@ -1,10 +1,20 @@
+import type { ProjectOptions } from '../options.js';
 import type { GeneratedFile } from '../render.js';
 
-const server = `import './config/env.js';
+const connect = `
+try {
+  await connectDatabase();
+} catch (error) {
+  console.error('Could not connect to the database. Check the settings in .env.', error);
+  process.exit(1);
+}
+`;
+
+const server = (hasDatabase: boolean): string => `import './config/env.js';
 import { app } from './app.js';
-
+${hasDatabase ? "import { connectDatabase } from './config/database.js';\n" : ''}
 const port = process.env.PORT || 3000;
-
+${hasDatabase ? connect : ''}
 app.listen(port, (error) => {
   if (error) {
     console.error(
@@ -47,13 +57,17 @@ const env = `// Loads the variables in .env into process.env.
 import 'dotenv/config';
 `;
 
-const routes = `import { Router } from 'express';
+const routes = (hasDatabase: boolean, auth: boolean): string => `import { Router } from 'express';
 import { getHealth } from '../controllers/health.controller.js';
-
+${auth ? "import { authRouter } from './auth.routes.js';\n" : ''}${
+  hasDatabase ? "import { samplesRouter } from './samples.routes.js';\n" : ''
+}
 export const router = Router();
 
 router.get('/health', getHealth);
-`;
+${hasDatabase ? "router.use('/samples', samplesRouter);\n" : ''}${
+  auth ? "router.use('/auth', authRouter);\n" : ''
+}`;
 
 const healthController = `export const getHealth = (req, res) => {
   res.json({ status: 'ok' });
@@ -80,11 +94,11 @@ export const errorHandler = (error, req, res, _next) => {
 };
 `;
 
-export const renderBase = (): GeneratedFile[] => [
-  { path: 'src/server.js', content: server },
+export const renderBase = ({ database, auth }: ProjectOptions): GeneratedFile[] => [
+  { path: 'src/server.js', content: server(database !== 'none') },
   { path: 'src/app.js', content: app },
   { path: 'src/config/env.js', content: env },
-  { path: 'src/routes/index.js', content: routes },
+  { path: 'src/routes/index.js', content: routes(database !== 'none', auth) },
   { path: 'src/controllers/health.controller.js', content: healthController },
   { path: 'src/middleware/not-found.js', content: notFound },
   { path: 'src/middleware/error-handler.js', content: errorHandler },

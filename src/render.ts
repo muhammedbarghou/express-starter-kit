@@ -1,5 +1,7 @@
 import type { ProjectOptions } from './options.js';
+import { renderAuth } from './templates/auth.js';
 import { renderBase } from './templates/base.js';
+import { renderDatabase } from './templates/database.js';
 import { renderEnv } from './templates/env.js';
 import { renderPackageJson } from './templates/package-json.js';
 import { renderReadme } from './templates/readme.js';
@@ -12,9 +14,11 @@ export type GeneratedFile = { path: string; content: string };
 export type RenderSecrets = { jwtSecret: string };
 
 export const renderProject = (options: ProjectOptions, secrets: RenderSecrets): GeneratedFile[] => [
-  ...renderBase(),
+  ...renderBase(options),
+  ...renderDatabase(options),
+  ...renderAuth(options),
   ...renderTooling(),
-  ...renderEnv(),
+  ...renderEnv(options, secrets),
   ...renderTests(options),
   renderPackageJson(options),
   renderReadme(options),
