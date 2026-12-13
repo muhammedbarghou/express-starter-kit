@@ -3,128 +3,121 @@
 [![npm version](https://img.shields.io/npm/v/express-beginner-starter.svg)](https://www.npmjs.com/package/express-beginner-starter)
 [![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](https://opensource.org/licenses/MPL-2.0)
 
-A streamlined CLI tool for quickly scaffolding organized, beginner-friendly Express.js projects with best practices built in.
-
-## Features
-
-- **Instant Project Setup**: Generate a complete Express.js application with a single command
-- **Organized Structure**: Pre-configured folder structure following MVC design patterns
-- **Developer Experience**: Hot-reloading development server with nodemon
-- **Beginner Friendly**: Commented code and clear documentation
-- **Production Ready**: Includes error handling, environment configuration, and logging
+Create an Express 5 project that installs, starts, lints and tests cleanly, whatever options you pick.
 
 ## Requirements
 
-- Node.js 14.x or higher
-- npm 6.x or higher
+Node.js 22.22.2+, 24.15+ or 26+.
 
-## Installation
+## Create a project
 
 ```bash
-npm install -g express-beginner-starter
+npx express-beginner-starter create my-api
 ```
 
-## Quick Start
-
-### Create a new project
+The CLI asks for anything you don't give as a flag. Then start the server:
 
 ```bash
-npx express-beginner-starter create
-```
-
-### Follow the interactive prompts
-
-You'll be asked to configure your project with the following options:
-
-- **Project name**: Enter a valid name for your project folder
-- **Database**: Choose from None, MongoDB, PostgreSQL, or MySQL
-- **Testing setup**: Opt to include testing configuration
-  - If yes, select either Jest or Mocha as your testing framework
-- **Authentication**: Choose whether to include authentication
-  - If yes, select from JWT, Passport, or None as your auth method
-- **Git repository**: Initialize a git repository automatically
-
-### Start developing
-
-```bash
-cd your-project-name
-npm install
+cd my-api
 npm run dev
 ```
 
-Your application will be running at http://localhost:3000 (or your specified port)
+Open http://localhost:3000/api/health to check that it works. If you picked a database, start it first: the README in your project has the commands.
 
-## Project Structure
+## Flags
 
-```
-your-project-name/
-├── docs/               # Documentation files
-├── public/             # Static files (CSS, JS, images)
-├── src/                # Source code
-│   ├── config/         # Configuration files
-│   ├── controllers/    # Route controllers
-│   ├── middleware/     # Custom middleware
-│   ├── models/         # Data models
-│   ├── routes/         # API routes
-│   ├── services/       # Business logic services
-│   ├── utils/          # Helper functions
-│   ├── app.js          # Express application setup
-│   └── server.js       # Server entry point
-├── tests/              # Test files
-│   └── app.test.js     # Main application tests
-├── .env.example        # Example environment variables
-├── .eslintrc.json      # ESLint configuration
-├── .gitignore          # Git ignore file
-├── .prettierrc         # Prettier configuration
-├── package.json        # Project dependencies
-└── README.md           # Project documentation
+| Flag                         | What it does                                      | Default                     |
+| ---------------------------- | ------------------------------------------------- | --------------------------- |
+| `--db <database>`            | `none`, `mongodb`, `postgres` or `mysql`          | `none`                      |
+| `--auth` / `--no-auth`       | JWT register and login routes. Needs a database   | on when there is a database |
+| `--tests` / `--no-tests`     | Tests with Vitest and Supertest                   | on                          |
+| `--git` / `--no-git`         | A git repository with a first commit              | on                          |
+| `--install` / `--no-install` | Runs `npm install`                                | on                          |
+| `-y`, `--yes`                | Uses the defaults instead of asking. Needs a name |                             |
+| `--version`, `--help`        | Prints the version or the help                    |                             |
+
+To create a project without any questions:
+
+```bash
+npx express-beginner-starter create my-api --yes --db postgres
 ```
 
-## Available Commands
+Project names use lowercase letters, digits, `-`, `_` and `.`, and start with a letter or digit.
 
-| Command | Description |
-|---------|-------------|
-| `npm run dev` | Starts development server with hot-reloading |
-| `npm start` | Starts production server |
-| `npm test` | Runs test suite |
-| `npm run lint` | Checks code style |
+The exit code is `0` on success, `1` when a step fails and `130` when you cancel with Ctrl+C.
 
-## Customization
+## What you get
 
-After creating your project, you can easily:
+Every project is plain JavaScript (ES modules) with helmet, cors, morgan request logging, settings in `.env`, JSON error responses, ESLint and Prettier.
 
-- Add additional middleware
-- Connect your preferred database
-- Install additional packages
-- Configure authentication
+```
+my-api/
+├── src/
+│   ├── server.js        loads .env, connects the database, listens
+│   ├── app.js           the Express app
+│   ├── config/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── models/          with a database
+│   └── routes/
+├── tests/app.test.js    with tests
+├── .env                 your settings, ignored by git
+├── .env.example
+├── eslint.config.js
+├── package.json
+└── README.md
+```
 
-## Troubleshooting
+| Option          | What it adds                                                                        |
+| --------------- | ----------------------------------------------------------------------------------- |
+| `--db mongodb`  | Mongoose, a database connection and a `Sample` model with create/read/update/delete |
+| `--db postgres` | The same with Sequelize and `pg`                                                    |
+| `--db mysql`    | The same with Sequelize and `mysql2`                                                |
+| `--auth`        | A `User` model, bcrypt password hashing, JWT routes and a `requireAuth` middleware  |
+| `--tests`       | Vitest and Supertest, with tests that run without a database                        |
 
-### Common Issues
+SQL projects create missing tables on start with `sequelize.sync()`. Use migrations before you change a table that already holds real data.
 
-**Port already in use**
+### Routes
 
-If you see `Error: listen EADDRINUSE :::3000`, change the port in your `.env` file.
+| Method | Route                | Needs      | What it does                                  |
+| ------ | -------------------- | ---------- | --------------------------------------------- |
+| GET    | `/api/health`        |            | Returns `{ "status": "ok" }`                  |
+| GET    | `/api/samples`       | a database | Lists the samples                             |
+| POST   | `/api/samples`       | a database | Creates a sample from `{ "name": "..." }`     |
+| GET    | `/api/samples/:id`   | a database | Returns one sample                            |
+| PUT    | `/api/samples/:id`   | a database | Renames a sample                              |
+| DELETE | `/api/samples/:id`   | a database | Deletes a sample                              |
+| POST   | `/api/auth/register` | `--auth`   | Creates a user from `{ "email", "password" }` |
+| POST   | `/api/auth/login`    | `--auth`   | Returns `{ "token" }`                         |
+| GET    | `/api/auth/me`       | `--auth`   | Returns the user who owns the token           |
 
-**Missing dependencies**
+### Scripts
 
-If you encounter module not found errors, run `npm install` again.
+| Command                             | What it does                                          |
+| ----------------------------------- | ----------------------------------------------------- |
+| `npm run dev`                       | Starts the server and restarts it when a file changes |
+| `npm start`                         | Starts the server                                     |
+| `npm run lint`                      | Checks the code with ESLint                           |
+| `npm run format`                    | Formats the code with Prettier                        |
+| `npm test` and `npm run test:watch` | Runs the tests (with `--tests`)                       |
 
-## Contributing
+## Work on the kit
 
-Contributions are welcome! Please feel free to submit a Pull Request.
+```bash
+npm install
+npm test
+npm run test:e2e
+```
 
-1. Fork the repository
-2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+`npm run test:e2e` generates real projects and installs them. Set `E2E_DB=1` to also test against MongoDB, PostgreSQL and MySQL on their default ports, each with an `e2e` database and the default credentials from the generated `.env`.
+
+### Release
+
+1. Bump `version` in `package.json` and add an entry to `CHANGELOG.md`.
+2. Merge to `main` once CI is green.
+3. Tag and push: `git tag vX.Y.Z && git push origin vX.Y.Z`. GitHub Actions publishes to npm.
 
 ## License
 
-This project is licensed under the Mozilla Public License Version 2.0 - see the LICENSE file for details.
-
-## Acknowledgments
-
-- Express.js team for the amazing framework
-- All contributors who have helped improve this starter kit
+[MPL-2.0](LICENSE)
