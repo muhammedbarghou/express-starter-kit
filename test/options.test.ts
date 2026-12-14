@@ -1,5 +1,11 @@
 import { expect, it } from 'vitest';
-import { parseDatabase, toDatabaseName, UserError, validateProjectName } from '../src/options.js';
+import {
+  detectPackageManager,
+  parseDatabase,
+  toDatabaseName,
+  UserError,
+  validateProjectName,
+} from '../src/options.js';
 
 it('accepts valid names', () => {
   for (const name of ['my-api', 'api.v2_x', '2fa']) {
@@ -24,4 +30,11 @@ it('rejects unknown databases listing allowed values', () => {
 
 it('derives db names', () => {
   expect(toDatabaseName('my-api.v2')).toBe('my_api_v2');
+});
+
+it('follows the package manager that started the CLI', () => {
+  expect(detectPackageManager('pnpm/12.29.0 npm/? node/v24.16.0 linux x64')).toBe('pnpm');
+  expect(detectPackageManager('npm/11.13.0 node/v24.16.0 linux x64 workspaces/false')).toBe('npm');
+  expect(detectPackageManager('yarn/1.22.22 npm/? node/v24.16.0 linux x64')).toBe('npm');
+  expect(detectPackageManager(undefined)).toBe('npm');
 });

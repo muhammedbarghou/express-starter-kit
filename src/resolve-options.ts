@@ -35,7 +35,7 @@ export const resolveOptions = async (
   givenName: string | undefined,
   flags: CliFlags,
   ask: Asker
-): Promise<ProjectOptions> => {
+): Promise<Omit<ProjectOptions, 'packageManager'>> => {
   if (givenName === undefined && flags.yes) {
     throw new UserError('Project name is required with --yes');
   }

@@ -1,7 +1,8 @@
 import { spawn } from 'node:child_process';
+import type { PackageManager } from './options.js';
 
 export class InstallError extends Error {
-  /** What npm printed. */
+  /** What the package manager printed. */
   readonly output: string;
 
   constructor(message: string, output = '') {
@@ -10,16 +11,16 @@ export class InstallError extends Error {
   }
 }
 
-// npm is a .cmd script on Windows, which only a shell can run. The shell gets one fixed string,
+// npm and pnpm are .cmd scripts on Windows, which only a shell can run. The shell gets one string,
 // because Node prints a deprecation warning for a shell with separate arguments.
-const spawnNpmInstall = (cwd: string) =>
+const spawnInstall = (packageManager: PackageManager, cwd: string) =>
   process.platform === 'win32'
-    ? spawn('npm install', { cwd, shell: true, stdio: ['ignore', 'pipe', 'pipe'] })
-    : spawn('npm', ['install'], { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
+    ? spawn(`${packageManager} install`, { cwd, shell: true, stdio: ['ignore', 'pipe', 'pipe'] })
+    : spawn(packageManager, ['install'], { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
 
-export const installDependencies = (dir: string): Promise<void> =>
+export const installDependencies = (dir: string, packageManager: PackageManager): Promise<void> =>
   new Promise((resolve, reject) => {
-    const child = spawnNpmInstall(dir);
+    const child = spawnInstall(packageManager, dir);
     let output = '';
     const collect = (chunk: string): void => {
       output += chunk;
@@ -29,6 +30,6 @@ export const installDependencies = (dir: string): Promise<void> =>
     child.on('error', (error) => reject(new InstallError(error.message, `${error.message}\n`)));
     child.on('close', (code) => {
       if (code === 0) resolve();
-      else reject(new InstallError(`npm install exited with code ${code}`, output));
+      else reject(new InstallError(`${packageManager} install exited with code ${code}`, output));
     });
   });

@@ -1,7 +1,7 @@
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, beforeEach, expect, it } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { run } from '../src/cli.js';
 import type { CreateDeps } from '../src/create-project.js';
 import { never } from './helpers/asker.js';
@@ -25,7 +25,10 @@ let cwd: string;
 beforeEach(() => {
   cwd = mkdtempSync(join(tmpdir(), 'ebs-cli-'));
 });
-afterEach(() => rmSync(cwd, { recursive: true, force: true }));
+afterEach(() => {
+  vi.unstubAllEnvs();
+  rmSync(cwd, { recursive: true, force: true });
+});
 
 it('prints help with no args', async () => {
   const out = collect();
@@ -52,6 +55,13 @@ it('creates a project and exits 0', async () => {
   const argv = ['node', 'bin', 'create', 'api', '--yes', '--no-tests'];
   expect(await run(argv, { out, asker: never, deps: depsIn(cwd) })).toBe(0);
   expect(readdirSync(join(cwd, 'api'))).not.toContain('tests');
+});
+
+it('creates a pnpm project when started with pnpm', async () => {
+  vi.stubEnv('npm_config_user_agent', 'pnpm/12.29.0 npm/? node/v24.16.0 linux x64');
+  const argv = ['node', 'bin', 'create', 'api', '--yes'];
+  expect(await run(argv, { out: collect(), asker: never, deps: depsIn(cwd) })).toBe(0);
+  expect(readFileSync(join(cwd, 'api/README.md'), 'utf8')).toContain('pnpm install');
 });
 
 it('Ctrl+C exits 130 and writes nothing', async () => {

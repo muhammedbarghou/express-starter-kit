@@ -18,6 +18,7 @@ export const minimal: ProjectOptions = {
   tests: false,
   git: false,
   install: false,
+  packageManager: 'npm',
 };
 
 export const S: RenderSecrets = { jwtSecret: '0'.repeat(64) };

@@ -9,6 +9,8 @@ export const DATABASE_NAMES: Record<Database, string> = {
   mysql: 'MySQL',
 };
 
+export type PackageManager = 'npm' | 'pnpm';
+
 export type ProjectOptions = {
   name: string;
   database: Database;
@@ -16,6 +18,7 @@ export type ProjectOptions = {
   tests: boolean;
   git: boolean;
   install: boolean;
+  packageManager: PackageManager;
 };
 
 /** The message is shown to the user as-is and the run exits with 1. */
@@ -41,3 +44,7 @@ export const parseDatabase = (value: string): Database => {
 
 export const toDatabaseName = (projectName: string): string =>
   projectName.replace(/[^a-z0-9_]/g, '_');
+
+/** npx and pnpm dlx both describe themselves in the npm_config_user_agent variable. */
+export const detectPackageManager = (userAgent: string | undefined): PackageManager =>
+  userAgent?.startsWith('pnpm/') ? 'pnpm' : 'npm';

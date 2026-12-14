@@ -5,7 +5,7 @@ import { Command, CommanderError } from 'commander';
 import { type CreateDeps, createProject } from './create-project.js';
 import { initGitRepo } from './git.js';
 import { installDependencies } from './install.js';
-import { DATABASES } from './options.js';
+import { DATABASES, detectPackageManager } from './options.js';
 import { type Asker, inquirerAsker } from './prompts.js';
 import { type CliFlags, resolveOptions } from './resolve-options.js';
 import { accent, createUi, muted } from './ui.js';
@@ -52,8 +52,8 @@ export const run = async (argv: string[], env: Partial<CliEnv> = {}): Promise<nu
     .option('--no-tests', 'skip tests')
     .option('--git', 'create a git repository (default: on)')
     .option('--no-git', 'skip git')
-    .option('--install', 'run npm install (default: on)')
-    .option('--no-install', 'skip npm install')
+    .option('--install', 'install dependencies (default: on)')
+    .option('--no-install', 'skip installing dependencies')
     .option('-y, --yes', 'use the defaults instead of asking, needs a name')
     .action(async (name: string | undefined, flags: CliFlags) => {
       deps.ui.box([
@@ -61,8 +61,9 @@ export const run = async (argv: string[], env: Partial<CliEnv> = {}): Promise<nu
         "  Let's create your Express project.",
       ]);
       const options = await resolveOptions(name, flags, asker);
+      const packageManager = detectPackageManager(process.env.npm_config_user_agent);
       if (!flags.yes) out('\n');
-      ({ exitCode } = await createProject(options, deps));
+      ({ exitCode } = await createProject({ ...options, packageManager }, deps));
     });
 
   try {
