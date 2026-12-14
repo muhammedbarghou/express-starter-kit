@@ -15,6 +15,8 @@ Node.js 22.22.2+, 24.15+ or 26+.
 npx express-beginner-starter create my-api
 ```
 
+With pnpm, run `pnpm dlx express-beginner-starter create my-api` instead. The project then installs with pnpm, and its README uses pnpm commands.
+
 The CLI asks for anything you don't give as a flag. Then start the server:
 
 ```bash
@@ -32,7 +34,7 @@ Open http://localhost:3000/api/health to check that it works. If you picked a da
 | `--auth` / `--no-auth`       | JWT register and login routes. Needs a database   | on when there is a database |
 | `--tests` / `--no-tests`     | Tests with Vitest and Supertest                   | on                          |
 | `--git` / `--no-git`         | A git repository with a first commit              | on                          |
-| `--install` / `--no-install` | Runs `npm install`                                | on                          |
+| `--install` / `--no-install` | Installs the dependencies                         | on                          |
 | `-y`, `--yes`                | Uses the defaults instead of asking. Needs a name |                             |
 | `--version`, `--help`        | Prints the version or the help                    |                             |
 

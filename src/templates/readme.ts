@@ -75,18 +75,18 @@ const routesTable = ({ database, auth }: ProjectOptions): string =>
     ]
   );
 
-const scriptsTable = ({ tests }: ProjectOptions): string =>
+const scriptsTable = ({ tests, packageManager }: ProjectOptions): string =>
   table(
     ['Command', 'What it does'],
     [
-      ['`npm run dev`', 'Starts the server and restarts it when a file changes'],
-      ['`npm start`', 'Starts the server'],
-      ['`npm run lint`', 'Checks the code with ESLint'],
-      ['`npm run format`', 'Formats the code with Prettier'],
+      [`\`${packageManager} run dev\``, 'Starts the server and restarts it when a file changes'],
+      [`\`${packageManager} start\``, 'Starts the server'],
+      [`\`${packageManager} run lint\``, 'Checks the code with ESLint'],
+      [`\`${packageManager} run format\``, 'Formats the code with Prettier'],
       ...(tests
         ? [
-            ['`npm test`', 'Runs the tests once'],
-            ['`npm run test:watch`', 'Runs the tests again when a file changes'],
+            [`\`${packageManager} test\``, 'Runs the tests once'],
+            [`\`${packageManager} run test:watch\``, 'Runs the tests again when a file changes'],
           ]
         : []),
     ]
@@ -105,7 +105,7 @@ export const renderReadme = (options: ProjectOptions): GeneratedFile => {
     features.map((feature) => `- ${feature}`).join('\n'),
     ...databaseSection(options),
     '## Run it',
-    code('npm install', 'npm run dev'),
+    code(`${options.packageManager} install`, `${options.packageManager} run dev`),
     'Then open http://localhost:3000/api/health. Settings such as the port live in `.env`. When you add a variable, list it in `.env.example` too.',
     'Git ignores `.env`, so a fresh clone of this project does not have one. Create it from the example:',
     code('cp .env.example .env'),

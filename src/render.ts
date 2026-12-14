@@ -17,7 +17,7 @@ export const renderProject = (options: ProjectOptions, secrets: RenderSecrets): 
   ...renderBase(options),
   ...renderDatabase(options),
   ...renderAuth(options),
-  ...renderTooling(),
+  ...renderTooling(options),
   ...renderEnv(options, secrets),
   ...renderTests(options),
   renderPackageJson(options),

@@ -7,7 +7,7 @@ import { installDependencies, InstallError } from '../src/install.js';
 it("rejects with npm's own output when npm install fails", async () => {
   const dir = mkdtempSync(join(tmpdir(), 'ebs-install-'));
   writeFileSync(join(dir, 'package.json'), '{bad');
-  const error = await installDependencies(dir).catch((reason: unknown) => reason);
+  const error = await installDependencies(dir, 'npm').catch((reason: unknown) => reason);
   expect(error).toBeInstanceOf(InstallError);
   expect(error).toMatchObject({ output: expect.stringContaining('EJSONPARSE') });
   rmSync(dir, { recursive: true, force: true });

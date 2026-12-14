@@ -95,6 +95,21 @@ it('lists npm install in the next steps when it was skipped', async () => {
   expect(shown.at(-1)).toBe('[Next steps] cd demo-app | npm install | npm run dev');
 });
 
+it('uses pnpm for the install and every message', async () => {
+  const pnpmOpts = { ...opts, packageManager: 'pnpm' } as const;
+  const install = vi.fn().mockResolvedValue(undefined);
+  await createProject({ ...pnpmOpts, name: 'good' }, { ...deps, install });
+  expect(install).toHaveBeenCalledWith(join(cwd, 'good'), 'pnpm');
+  expect(shown.at(-1)).toBe('[Next steps] cd good | pnpm run dev');
+
+  install.mockRejectedValue(new InstallError('x'));
+  await createProject(pnpmOpts, { ...deps, install });
+  expect(shown).toContain('error: pnpm install failed');
+  expect(shown.at(-1)).toBe(
+    'error: Project created, but pnpm install failed. Run it yourself: cd demo-app && pnpm install'
+  );
+});
+
 it('reminds to start the database', async () => {
   await createProject({ ...opts, database: 'postgres' }, deps);
   expect(shown.at(-1)).toContain('Start PostgreSQL first: see README.md');

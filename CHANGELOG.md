@@ -1,5 +1,9 @@
 # Changelog
 
+## 2.2.0
+
+- Started with `pnpm dlx`, the CLI installs with pnpm and the project's README uses pnpm commands.
+
 ## 2.1.0
 
 - `create` has a new look: a welcome box, colored prompts, live progress and a next-steps box.
