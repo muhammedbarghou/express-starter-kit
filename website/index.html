@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>express-beginner-starter — Ship an Express 5 API that just works</title>
+    <meta
+      name="description"
+      content="Scaffold a ready-to-run Express 5 API with optional MongoDB, PostgreSQL or MySQL, JWT auth, Vitest tests and clean tooling. Zero config, one command."
+    />
+    <meta name="author" content="Barghou Mohamed" />
+    <meta name="theme-color" content="#fbfbf8" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/svg+xml" href="%BASE_URL%logo.svg" />
+    <link rel="canonical" href="https://muhammedbarghou.github.io/express-starter-kit/" />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="express-beginner-starter" />
+    <meta property="og:title" content="express-beginner-starter — Ship an Express 5 API that just works" />
+    <meta
+      property="og:description"
+      content="Pick a database, add JWT auth, choose your tooling. Get a ready-to-run Express 5 project with tests, linting and a clean structure."
+    />
+    <meta property="og:url" content="https://muhammedbarghou.github.io/express-starter-kit/" />
+    <meta property="og:image" content="https://muhammedbarghou.github.io/express-starter-kit/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="express-beginner-starter — Ship an Express 5 API that just works." />
+    <meta property="og:locale" content="en_US" />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="express-beginner-starter — Ship an Express 5 API that just works" />
+    <meta
+      name="twitter:description"
+      content="Pick a database, add JWT auth, choose your tooling. Get a ready-to-run Express 5 project with tests, linting and a clean structure."
+    />
+    <meta name="twitter:image" content="https://muhammedbarghou.github.io/express-starter-kit/og-image.png" />
+
+    <script>
+      // Apply the saved (or system) theme before first paint to avoid a flash.
+      (function () {
+        try {
+          var key = 'express-beginner-starter-theme';
+          var saved = localStorage.getItem(key);
+          var dark =
+            saved === 'dark' ||
+            (saved !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', dark);
+          document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', dark ? '#050a08' : '#fbfbf8');
+        } catch (error) {
+          /* localStorage can be blocked; light is the fallback. */
+        }
+      })();
+    </script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "express-beginner-starter",
+        "description": "Beginner-friendly Express 5 project generator with optional MongoDB, PostgreSQL or MySQL, JWT auth and Vitest tests.",
+        "applicationCategory": "DeveloperApplication",
+        "operatingSystem": "Windows, macOS, Linux",
+        "url": "https://muhammedbarghou.github.io/express-starter-kit/",
+        "downloadUrl": "https://www.npmjs.com/package/express-beginner-starter",
+        "codeRepository": "https://github.com/muhammedbarghou/express-starter-kit",
+        "license": "https://www.mozilla.org/en-US/MPL/2.0/",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

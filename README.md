@@ -135,6 +135,20 @@ SQL projects create missing tables on start with `sequelize.sync()`. Use migrati
 | `npm run format`                    | Formats the code with Prettier                        |
 | `npm test` and `npm run test:watch` | Runs the tests (with `--tests`)                       |
 
+## Website
+
+The landing page in [`website/`](website) is a standalone Vite + React + TypeScript app with an interactive command builder, a live "what you get" preview, quick-start steps and the database and auth walkthrough. It is deployed to GitHub Pages at <https://muhammedbarghou.github.io/express-starter-kit/>.
+
+```bash
+cd website
+npm install
+npm run dev      # local dev server
+npm test         # unit tests for the command builder
+npm run build    # typecheck + production build into website/dist
+```
+
+The builder rules live in `website/src/lib/command.ts` and mirror the CLI's validation, flags, routes, packages and file counts. Pushes to `main` that touch `website/` deploy through `.github/workflows/deploy-website.yml` (enable GitHub Pages with "GitHub Actions" as the source in the repository settings).
+
 ## Work on the kit
 
 ```bash
