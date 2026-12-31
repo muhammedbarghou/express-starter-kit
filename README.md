@@ -1,42 +1,55 @@
-# express-beginner-starter
+<p align="center">
+  <img src="https://raw.githubusercontent.com/muhammedbarghou/express-starter-kit/main/assets/logo.svg" alt="express-beginner-starter logo" width="112" height="112">
+</p>
 
-[![npm version](https://img.shields.io/npm/v/express-beginner-starter.svg)](https://www.npmjs.com/package/express-beginner-starter)
-[![License: MPL 2.0](https://img.shields.io/badge/License-MPL_2.0-brightgreen.svg)](https://opensource.org/licenses/MPL-2.0)
+<h1 align="center">express-beginner-starter</h1>
 
-Create an Express 5 project that installs, starts, lints and tests cleanly, whatever options you pick.
+<p align="center">
+  <strong>Beginner-friendly Express 5 project generator</strong><br>
+  A clean Express API that installs, starts, lints and tests out of the box.
+</p>
 
-## Requirements
+<p align="center">
+  <a href="https://www.npmjs.com/package/express-beginner-starter"><img src="https://img.shields.io/npm/v/express-beginner-starter.svg" alt="npm version"></a>
+  <a href="https://nodejs.org/en/about/previous-releases"><img src="https://img.shields.io/node/v/express-beginner-starter.svg" alt="node compatibility"></a>
+  <a href="https://github.com/muhammedbarghou/express-starter-kit/actions/workflows/ci.yml"><img src="https://github.com/muhammedbarghou/express-starter-kit/actions/workflows/ci.yml/badge.svg" alt="build status"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MPL--2.0-brightgreen.svg" alt="license: MPL-2.0"></a>
+</p>
 
-Node.js 22.22.2+, 24.15+ or 26+.
+---
 
-## Create a project
+> **Scaffold an Express 5 API that just works.**
+> Pick a database, add JWT auth, choose your tooling — the generated project is ready to run.
+
+- ⚡ **Zero-config start** — `npm run dev` and you're live on `/api/health`
+- 🗄️ **Optional database** — MongoDB (Mongoose), PostgreSQL or MySQL (Sequelize)
+- 🔐 **Optional JWT auth** — register, login and `/me` routes with bcrypt password hashing
+- 🧪 **Tests included** — Vitest + Supertest, no database required
+- 🧹 **Clean tooling** — ESLint, Prettier, helmet, cors, morgan and `.env` setup
+- 📦 **npm and pnpm** — detects the package manager you invoked it with
+
+## Quick start
 
 ```bash
 npx express-beginner-starter create my-api
 ```
 
-With pnpm, run `pnpm dlx express-beginner-starter create my-api` instead. The project then installs with pnpm, and its README uses pnpm commands.
+With pnpm, run:
 
-The CLI asks for anything you don't give as a flag. Then start the server:
+```bash
+pnpm dlx express-beginner-starter create my-api
+```
+
+The project then installs with pnpm and its README uses pnpm commands.
+
+The CLI asks for anything you don't pass as a flag. Then start the server:
 
 ```bash
 cd my-api
 npm run dev
 ```
 
-Open http://localhost:3000/api/health to check that it works. If you picked a database, start it first: the README in your project has the commands.
-
-## Flags
-
-| Flag                         | What it does                                      | Default                     |
-| ---------------------------- | ------------------------------------------------- | --------------------------- |
-| `--db <database>`            | `none`, `mongodb`, `postgres` or `mysql`          | `none`                      |
-| `--auth` / `--no-auth`       | JWT register and login routes. Needs a database   | on when there is a database |
-| `--tests` / `--no-tests`     | Tests with Vitest and Supertest                   | on                          |
-| `--git` / `--no-git`         | A git repository with a first commit              | on                          |
-| `--install` / `--no-install` | Installs the dependencies                         | on                          |
-| `-y`, `--yes`                | Uses the defaults instead of asking. Needs a name |                             |
-| `--version`, `--help`        | Prints the version or the help                    |                             |
+Open [http://localhost:3000/api/health](http://localhost:3000/api/health) to check that it works. If you picked a database, start it first — the README inside your project has the exact commands.
 
 To create a project without any questions:
 
@@ -44,15 +57,33 @@ To create a project without any questions:
 npx express-beginner-starter create my-api --yes --db postgres
 ```
 
-Project names use lowercase letters, digits, `-`, `_` and `.`, and start with a letter or digit.
+## Requirements
 
-The exit code is `0` on success, `1` when a step fails and `130` when you cancel with Ctrl+C.
+- **Node.js** `^22.22.2 || ^24.15.0 || >=26.0.0`
+- **Git** (optional) if you want the initial commit
+- **Docker** (optional) if you want to run a local database easily
+
+## CLI options
+
+| Flag                         | Description                                       | Default                     |
+| ---------------------------- | ------------------------------------------------- | --------------------------- |
+| `--db <database>`            | `none`, `mongodb`, `postgres` or `mysql`          | `none`                      |
+| `--auth` / `--no-auth`       | JWT register and login routes. Needs a database   | on when there is a database |
+| `--tests` / `--no-tests`     | Tests with Vitest and Supertest                   | on                          |
+| `--git` / `--no-git`         | A git repository with a first commit              | on                          |
+| `--install` / `--no-install` | Install dependencies                              | on                          |
+| `-y`, `--yes`                | Use defaults instead of asking. Needs a name      |                             |
+| `--version`, `--help`        | Print the version or the help                     |                             |
+
+Project names use lowercase letters, digits, `-`, `_` and `.`, and must start with a letter or digit.
+
+The exit code is `0` on success, `1` when a step fails and `130` when you cancel with <kbd>Ctrl</kbd>+<kbd>C</kbd>.
 
 ## What you get
 
-Every project is plain JavaScript (ES modules) with helmet, cors, morgan request logging, settings in `.env`, JSON error responses, ESLint and Prettier.
+Every generated project is plain JavaScript (ES modules) with helmet, cors, morgan request logging, `.env` settings, JSON error responses, ESLint and Prettier.
 
-```
+```text
 my-api/
 ├── src/
 │   ├── server.js        loads .env, connects the database, listens
@@ -122,4 +153,4 @@ npm run test:e2e
 
 ## License
 
-[MPL-2.0](LICENSE)
+[Mozilla Public License 2.0](LICENSE) © Barghou Mohamed
