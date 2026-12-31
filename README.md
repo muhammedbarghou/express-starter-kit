@@ -137,7 +137,7 @@ SQL projects create missing tables on start with `sequelize.sync()`. Use migrati
 
 ## Website
 
-The landing page in [`website/`](website) is a standalone Vite + React + TypeScript app with an interactive command builder, a live "what you get" preview, quick-start steps and the database and auth walkthrough. It is deployed to GitHub Pages at <https://muhammedbarghou.github.io/express-starter-kit/>.
+The landing page in [`website/`](website) is a standalone Vite + React + TypeScript app with an interactive command builder, a live "what you get" preview, quick-start steps and the database and auth walkthrough. It is deployed on Vercel at <https://express-starter-kit.vercel.app/>.
 
 ```bash
 cd website
@@ -147,7 +147,7 @@ npm test         # unit tests for the command builder
 npm run build    # typecheck + production build into website/dist
 ```
 
-The builder rules live in `website/src/lib/command.ts` and mirror the CLI's validation, flags, routes, packages and file counts. Pushes to `main` that touch `website/` deploy through `.github/workflows/deploy-website.yml` (enable GitHub Pages with "GitHub Actions" as the source in the repository settings).
+The builder rules live in `website/src/lib/command.ts` and mirror the CLI's validation, flags, routes, packages and file counts. For Vercel, import this repository and set the project's **Root Directory** to `website`; Vercel auto-detects Vite, runs `npm run build` and publishes `website/dist`.
 
 ## Work on the kit
 

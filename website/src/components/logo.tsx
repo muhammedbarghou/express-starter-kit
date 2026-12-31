@@ -1,6 +1,6 @@
 import { cn } from '@/lib/utils';
 
-/** Public assets are served under Vite's base path (GitHub Pages friendly). */
+/** Public assets are served under Vite's base path. */
 export const logoSrc = (): string => `${import.meta.env.BASE_URL}logo.svg`;
 
 type LogoMarkProps = {
