@@ -55,7 +55,6 @@ function HeroIllustration() {
       <div className="absolute inset-[20%] -rotate-[5deg] rounded-[2.1rem] border border-border bg-card p-2.5 shadow-2xl sm:rounded-[2.7rem] sm:p-3">
         <div className="flex h-full w-full flex-col items-center justify-center gap-3 rounded-[1.6rem] bg-gradient-to-br from-accent via-card to-secondary/30 p-4 text-center sm:gap-5 sm:rounded-[2.1rem] dark:from-accent dark:via-card dark:to-card">
           <LogoMark
-            alt=""
             className="size-24 rounded-[1.5rem] shadow-xl sm:size-32 sm:rounded-[1.9rem] xl:size-36"
           />
           <div>
@@ -132,10 +131,12 @@ function Hero() {
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60 [animation-duration:2.4s] motion-reduce:hidden" />
                 <span className="relative inline-flex size-2 rounded-full bg-primary" />
               </span>
-              Express 5 · Zero config
+              Express 5 starter kit · Zero config
             </Badge>
 
-            <h1 className="mt-6 max-w-[13ch] text-balance text-[2.75rem] font-semibold leading-[0.97] tracking-[-0.055em] text-foreground sm:text-[3.9rem] lg:text-[4.1rem] xl:text-[4.75rem]">
+            {/* Fixed max-width (not `ch`) so the font fallback and Outfit wrap the
+                heading on the same lines while the web font loads. */}
+            <h1 className="mt-6 max-w-[38rem] text-balance text-[2.75rem] font-semibold leading-[0.97] tracking-[-0.055em] text-foreground sm:text-[3.9rem] lg:text-[4.1rem] xl:text-[4.75rem]">
               Ship an Express 5 API that{' '}
               <span className="relative inline-block whitespace-nowrap text-brand-ink">
                 just works.
@@ -157,8 +158,8 @@ function Hero() {
             </h1>
 
             <p className="mt-7 max-w-[35rem] text-pretty text-base leading-relaxed text-muted-foreground sm:text-[1.08rem]">
-              Pick a database, add JWT auth, choose your tooling. The CLI writes a clean Express 5
-              project that installs, starts, lints and tests on the first try.
+              Pick a database, add JWT auth, choose your tooling. This Express 5 starter kit
+              scaffolds a clean Node.js API that installs, starts, lints and tests on the first try.
             </p>
 
             <div className="mt-8 w-full max-w-[37rem] rounded-[1.4rem] border border-border bg-card/95 p-2.5 shadow-lg backdrop-blur">

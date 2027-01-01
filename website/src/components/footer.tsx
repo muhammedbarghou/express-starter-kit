@@ -19,8 +19,8 @@ function Footer() {
           <div className="max-w-sm">
             <Logo />
             <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
-              A beginner-friendly Express 5 starter generator. Pick a database, add JWT auth,
-              choose your tooling, and get a project that runs on the first try.
+              A beginner-friendly Express 5 starter kit and project generator. Pick a database,
+              add JWT auth, choose your tooling, and get a project that runs on the first try.
             </p>
             <div className="mt-5 flex flex-wrap items-center gap-2">
               <Button asChild variant="outline" size="sm" className="rounded-full">

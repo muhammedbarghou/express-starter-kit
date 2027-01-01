@@ -16,19 +16,27 @@ import {
 import { cn } from '@/lib/utils';
 
 function Header() {
-  const [theme, setTheme] = useState<Theme>(() => getPreferredTheme());
+  // Start with light so the prerendered markup matches the first client render;
+  // the inline script in index.html has already applied the real theme class.
+  const [theme, setTheme] = useState<Theme>('light');
+  const [themeReady, setThemeReady] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+
+  useEffect(() => {
+    setTheme(getPreferredTheme());
+    setThemeReady(true);
+  }, []);
 
   // Keep the document in sync with React state (including OS changes).
   useEffect(() => {
-    applyTheme(theme);
-  }, [theme]);
+    if (themeReady) applyTheme(theme);
+  }, [theme, themeReady]);
 
   // Follow the OS preference only until the visitor makes an explicit choice.
   useEffect(() => {
-    if (hasSavedTheme()) return;
+    if (!themeReady || hasSavedTheme()) return;
     return watchSystemTheme((next) => setTheme(next));
-  }, [theme]);
+  }, [theme, themeReady]);
 
   // Escape closes the mobile menu; growing to desktop hides it too.
   useEffect(() => {

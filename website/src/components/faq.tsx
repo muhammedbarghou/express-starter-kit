@@ -48,7 +48,7 @@ function Faq() {
                   <AccordionTrigger className="py-5 text-[0.98rem] sm:text-base">
                     {item.question}
                   </AccordionTrigger>
-                  <AccordionContent className="pr-0 text-sm leading-relaxed sm:pr-8">
+                  <AccordionContent forceMount className="pr-0 text-sm leading-relaxed sm:pr-8">
                     <InlineText text={item.answer} />
                   </AccordionContent>
                 </AccordionItem>

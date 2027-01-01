@@ -8,7 +8,7 @@ type LogoMarkProps = {
   alt?: string;
 };
 
-function LogoMark({ className, alt = '' }: LogoMarkProps) {
+function LogoMark({ className, alt = 'express-beginner-starter logo' }: LogoMarkProps) {
   return (
     <img
       src={logoSrc()}

@@ -29,7 +29,7 @@ function Features() {
             id="features-heading"
             eyebrow="Batteries included"
             title="Everything a clean Express API needs. Nothing you have to wire yourself."
-            description="The generated project is small enough to read in one sitting, and complete enough to run in one command."
+            description="The generated Express boilerplate is small enough to read in one sitting, and complete enough to run in one command."
           />
           <p className="hidden max-w-[15rem] border-l-2 border-secondary pl-4 font-mono text-xs leading-relaxed text-muted-foreground lg:block">
             Plain JavaScript ES modules. No TypeScript build step, no hidden abstraction layer.

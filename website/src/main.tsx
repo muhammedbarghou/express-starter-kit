@@ -1,5 +1,5 @@
 import { StrictMode } from 'react';
-import { createRoot } from 'react-dom/client';
+import { createRoot, hydrateRoot } from 'react-dom/client';
 import App from '@/App';
 import '@/index.css';
 
@@ -9,8 +9,15 @@ if (!container) {
   throw new Error('Root element not found');
 }
 
-createRoot(container).render(
+const app = (
   <StrictMode>
     <App />
   </StrictMode>
 );
+
+// Production builds are prerendered at build time; dev serves an empty shell.
+if (container.firstElementChild) {
+  hydrateRoot(container, app);
+} else {
+  createRoot(container).render(app);
+}

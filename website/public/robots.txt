@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://express-starter-kit.vercel.app/sitemap.xml

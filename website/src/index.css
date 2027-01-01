@@ -170,6 +170,12 @@
   --tracking-widest: calc(var(--tracking-normal) + 0.1em);
 }
 
+:root,
+.dark {
+  --font-sans: Outfit, 'Outfit Fallback', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', 'JetBrains Mono Fallback', monospace;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -239,6 +245,32 @@
   font-weight: 100 800;
   src: url('@fontsource-variable/jetbrains-mono/files/jetbrains-mono-extra-wght-normal.woff2') format('woff2-variations');
   unicode-range: U+2D8-2D9, U+2DB, U+30F, U+312, U+325, U+336, U+338, U+2010, U+2021, U+2024, U+2030, U+2070, U+2074-207A, U+2080-2089, U+2115, U+212E, U+2190, U+2192, U+2194-2199, U+21E7, U+2200, U+2202-2203, U+2208-2209, U+220B-220C, U+220F-2211, U+2218-221A, U+221E, U+2223, U+2225, U+2227-2228, U+222B, U+2237, U+223C, U+2248-2249, U+2260-2261, U+2264-2265, U+2282-2287, U+2302-2305, U+2318, U+2325, U+2374, U+23FB-23FE, U+2500-25A1, U+25AA-25AB, U+25B2-25C7, U+25CA, U+25CC, U+25CE-25CF, U+25D4-25D5, U+25E7-25EB, U+25EF, U+26A0-26A1, U+2715, U+276E-2771, U+27E8-27E9, U+27F5-27F7, U+2B58, U+E0A0-E0A2, U+E0B0-E0B3;
+}
+
+/* Metric-matched local fallbacks: keep line breaks and line heights close to
+   the web fonts while they load, so swapping fonts does not shift the layout. */
+@font-face {
+  font-family: 'Outfit Fallback';
+  src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Helvetica Neue');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  size-adjust: 98.75%;
+  ascent-override: 101.6%;
+  descent-override: 26%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: 'JetBrains Mono Fallback';
+  src: local('Liberation Mono'), local('Menlo'), local('Consolas'), local('Courier New');
+  font-style: normal;
+  font-weight: 100 800;
+  font-display: swap;
+  size-adjust: 99.7%;
+  ascent-override: 102.4%;
+  descent-override: 30%;
+  line-gap-override: 0%;
 }
 
 /* -------------------------------------------------------------------------- */
